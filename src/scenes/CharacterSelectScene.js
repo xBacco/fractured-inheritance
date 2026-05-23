@@ -236,6 +236,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     const created = []
     const unlocked = UnlockStore.isUnlocked(entry.id)
     const accent = entry.accentColor
+    const accentNum = hexToNumber(accent)
     let y = LIST_TOP_Y
 
     // Nome grande
@@ -248,27 +249,28 @@ export class CharacterSelectScene extends Phaser.Scene {
     created.push(name)
     y += 60
 
-    // Tagline
+    // Tagline (word-wrapped sulla colonna sx ~330)
     const tagline = this.add.text(DETAIL_X, y, entry.tagline, {
-      fontSize: '20px',
+      fontSize: '18px',
       color: unlocked ? '#cccccc' : '#666677',
       fontFamily: 'monospace',
+      wordWrap: { width: 320 },
     })
     created.push(tagline)
-    y += 36
+    y += tagline.height + 12
 
-    // Divisoria
-    const divider = this.add.rectangle(DETAIL_X, y, 500, 1, 0x333344).setOrigin(0, 0)
+    // Divisoria (larghezza ridotta — colonna left ~330)
+    const divider = this.add.rectangle(DETAIL_X, y, 330, 1, 0x333344).setOrigin(0, 0)
     created.push(divider)
     y += 16
 
     if (unlocked) {
-      // Playstyle (word-wrapped)
+      // Playstyle (word-wrapped sulla colonna sx ~330)
       const playstyle = this.add.text(DETAIL_X, y, entry.playstyle, {
         fontSize: '15px',
         color: COLOR_TEXT_SECONDARY,
         fontFamily: 'monospace',
-        wordWrap: { width: 600 },
+        wordWrap: { width: 320 },
       })
       created.push(playstyle)
       y += playstyle.height + 24
@@ -295,30 +297,61 @@ export class CharacterSelectScene extends Phaser.Scene {
           fontSize: '15px',
           color: '#eeeeee',
           fontFamily: 'monospace',
+          wordWrap: { width: 280 },
         })
         created.push(keyText, labelText)
-        y += 22
+        y += Math.max(22, labelText.height + 4)
       }
+    }
+
+    // Colonna destra — cornice + card (sempre presente, tintata se locked)
+    const frameAlpha = unlocked ? 0.18 : 0.3
+    const frame = this.add.rectangle(1050, 99, 282, 402, accentNum, frameAlpha)
+      .setOrigin(0.5, 0)
+    created.push(frame)
+
+    const textureKey = 'card-' + entry.id
+    if (this.textures.exists(textureKey)) {
+      const card = this.add.image(1050, 100, textureKey)
+        .setOrigin(0.5, 0)
+        .setDisplaySize(280, 400)
+      if (!unlocked) {
+        card.setTint(0x444455)
+        card.setAlpha(0.4)
+      }
+      created.push(card)
     } else {
-      // Box bloccato
-      y += 40
-      const lockBox = this.add.rectangle(DETAIL_X + 250, y, 400, 100, 0x000000, 0)
+      // Fallback: placeholder rettangolo + nome centrato
+      const placeholder = this.add.rectangle(1050, 100, 280, 400, accentNum, unlocked ? 0.35 : 0.15)
+        .setOrigin(0.5, 0)
+      const placeholderLabel = this.add.text(1050, 300, entry.name, {
+        fontSize: '18px',
+        color: unlocked ? '#ffffff' : '#666677',
+        fontFamily: 'monospace',
+        fontStyle: 'bold',
+      }).setOrigin(0.5)
+      created.push(placeholder, placeholderLabel)
+    }
+
+    if (!unlocked) {
+      // Box "BLOCCATO" + hint ancorati sotto la card a y=520
+      const lockBox = this.add.rectangle(1050, 520, 300, 100, 0x000000, 0)
         .setStrokeStyle(1, 0x555566)
         .setOrigin(0.5, 0)
       created.push(lockBox)
 
-      const lockTitle = this.add.text(DETAIL_X + 250, y + 24, '🔒  BLOCCATO', {
-        fontSize: '20px',
+      const lockTitle = this.add.text(1050, 540, '🔒  BLOCCATO', {
+        fontSize: '18px',
         color: '#888899',
         fontFamily: 'monospace',
       }).setOrigin(0.5, 0)
       created.push(lockTitle)
 
-      const hint = this.add.text(DETAIL_X + 250, y + 60, entry.unlockHint ?? 'Sblocca giocando.', {
-        fontSize: '14px',
+      const hint = this.add.text(1050, 572, entry.unlockHint ?? 'Sblocca giocando.', {
+        fontSize: '13px',
         color: '#777788',
         fontFamily: 'monospace',
-        wordWrap: { width: 380 },
+        wordWrap: { width: 280 },
         align: 'center',
       }).setOrigin(0.5, 0)
       created.push(hint)
