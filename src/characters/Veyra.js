@@ -1,33 +1,24 @@
 import { BaseCharacter } from './BaseCharacter.js'
 import { PLAYER_SPEED, TILE_SIZE } from '../config/GameConfig.js'
 import { KeyBindings } from '../config/KeyBindings.js'
+import {
+  ARROW_DEF, FOCUS_DEF, SCOUT_DEF,
+  chargeRatio, arrowDamage, arrowSpeed, arrowFocusCost, canFire,
+  regenFocus, focusBarColor, dashEndpoint,
+} from './VeyraKit.js'
 
 const BASE_COLOR      = 0x0F0F12
 const HP_MAX          = 70
 const SPEED_MULT      = 1.10
-
-const FOCUS_MAX       = 100
-const FOCUS_REGEN     = 8          // per second
-
-const CHARGE_MAX_MS   = 1500
-const ARROW_MIN_DMG   = 15
-const ARROW_MAX_DMG   = 45
-const ARROW_MIN_SPD   = 300
-const ARROW_MAX_SPD   = 580
-const ARROW_FOCUS_MAX = 25
 
 const CROW_ATK_DMG    = 22
 const CROW_ATK_AOE    = 35
 const CROW_ATK_CD     = 1800
 const CROW_ATK_FOCUS  = 30
 
-const SCOUT_DUR       = 8000
-const SCOUT_RAD       = 100
-const SCOUT_CD        = 3000
+const SCOUT_CD        = 3000       // cooldown is scene-side tuning, not pure kit math
 const SCOUT_FOCUS     = 25
-const SCOUT_MAX       = 2
 
-const DASH_DIST       = 72
 const DASH_CD         = 2500
 const VISION_DUR      = 1500
 
@@ -41,7 +32,7 @@ export class Veyra extends BaseCharacter {
     this._dead    = false
     this.speed    = PLAYER_SPEED * SPEED_MULT
 
-    this._focus        = FOCUS_MAX
+    this._focus        = FOCUS_DEF.max
     this._bowCharge    = 0
     this._bowHeld      = false
     this._crowAtkCd    = 0
@@ -145,7 +136,7 @@ export class Veyra extends BaseCharacter {
       this._bowCharge = 0
     }
     if (this._bowHeld && held) {
-      this._bowCharge = Math.min(this._bowCharge + delta, CHARGE_MAX_MS)
+      this._bowCharge = Math.min(this._bowCharge + delta, ARROW_DEF.chargeMaxMs)
     }
     if (!held && this._bowHeld) {
       this._bowHeld = false
@@ -155,9 +146,9 @@ export class Veyra extends BaseCharacter {
   }
 
   _fireArrow(scene) {
-    const t         = this._bowCharge / CHARGE_MAX_MS
-    if (t < 0.05) return
-    const focusCost = ARROW_FOCUS_MAX * t
+    const t         = chargeRatio(this._bowCharge)
+    if (!canFire(t)) return
+    const focusCost = arrowFocusCost(t)
     if (focusCost > 0 && this._focus < focusCost) return
 
     this._focus -= focusCost
@@ -169,8 +160,8 @@ export class Veyra extends BaseCharacter {
     const d   = Math.sqrt(dx * dx + dy * dy)
     if (d < 1) return
 
-    const dmg   = ARROW_MIN_DMG + (ARROW_MAX_DMG - ARROW_MIN_DMG) * t
-    const speed = ARROW_MIN_SPD + (ARROW_MAX_SPD - ARROW_MIN_SPD) * t
+    const dmg   = arrowDamage(t)
+    const speed = arrowSpeed(t)
 
     const arrow = scene.add.rectangle(this.x, this.y, 8, 3, 0x7A5528).setDepth(5)
     scene.physics.add.existing(arrow)
@@ -239,7 +230,7 @@ export class Veyra extends BaseCharacter {
   _handleQ(scene) {
     if (!Phaser.Input.Keyboard.JustDown(this.qKey)) return
     if (this._scoutCd > 0 || this._focus < SCOUT_FOCUS) return
-    if (this._scoutCrows.length >= SCOUT_MAX) return
+    if (this._scoutCrows.length >= SCOUT_DEF.maxActive) return
 
     this._focus  -= SCOUT_FOCUS
     this._scoutCd = SCOUT_CD
@@ -251,7 +242,7 @@ export class Veyra extends BaseCharacter {
     const crow = { gfx, x: cx, y: cy }
     this._scoutCrows.push(crow)
 
-    scene.time.delayedCall(SCOUT_DUR, () => {
+    scene.time.delayedCall(SCOUT_DEF.durationMs, () => {
       gfx.destroy()
       const idx = this._scoutCrows.indexOf(crow)
       if (idx !== -1) this._scoutCrows.splice(idx, 1)
@@ -265,9 +256,9 @@ export class Veyra extends BaseCharacter {
     this._scoutCrows.forEach(crow => {
       scene.enemies.getChildren().forEach(enemy => {
         if (!enemy.alive) return
-        if (Phaser.Math.Distance.Between(crow.x, crow.y, enemy.x, enemy.y) < SCOUT_RAD) {
+        if (Phaser.Math.Distance.Between(crow.x, crow.y, enemy.x, enemy.y) < SCOUT_DEF.radiusPx) {
           enemy._slowTimer = 600
-          enemy._slowMult  = 0.55
+          enemy._slowMult  = SCOUT_DEF.slowMult
         }
       })
     })
@@ -288,19 +279,9 @@ export class Veyra extends BaseCharacter {
     const dx = this.facingX || 0
     const dy = this.facingY || (dx === 0 ? -1 : 0)
 
-    const steps    = 9
-    const stepSize = DASH_DIST / steps
-    let tx = this.x, ty = this.y
-
-    for (let i = 0; i < steps; i++) {
-      const nx    = tx + dx * stepSize
-      const ny    = ty + dy * stepSize
-      const tileX = Math.floor(nx / TILE_SIZE)
-      const tileY = Math.floor(ny / TILE_SIZE)
-      if (!scene.isWalkable(tileX, tileY)) break
-      tx = nx
-      ty = ny
-    }
+    const isWalkablePx = (px, py) =>
+      scene.isWalkable(Math.floor(px / TILE_SIZE), Math.floor(py / TILE_SIZE))
+    const { x: tx, y: ty } = dashEndpoint(this.x, this.y, dx, dy, isWalkablePx)
 
     this.x = tx
     this.y = ty
@@ -341,7 +322,7 @@ export class Veyra extends BaseCharacter {
   }
 
   _tickFocus(delta) {
-    this._focus = Math.min(FOCUS_MAX, this._focus + FOCUS_REGEN * (delta / 1000))
+    this._focus = regenFocus(this._focus, delta / 1000)
   }
 
   // ── Visual ────────────────────────────────────────────────────────────
@@ -349,17 +330,17 @@ export class Veyra extends BaseCharacter {
   _updateVisual(scene) {
     this._bowGfx?.setPosition(this.x + this.facingX * 10 + 4, this.y + this.facingY * 6)
 
-    const chargeW = (this._bowCharge / CHARGE_MAX_MS) * 20
+    const chargeW = chargeRatio(this._bowCharge) * 20
     this._chargeBar?.setPosition(this.x, this.y - 18).setSize(Math.max(0, chargeW), 3)
 
     const hx  = 20
     const hy  = scene.game.config.height - 40
     const barW = 80
-    const ff  = this._focus / FOCUS_MAX
+    const ff  = this._focus / FOCUS_DEF.max
     this._focusBar
       .setPosition(hx + (barW * ff) / 2, hy)
       .setSize(barW * ff + 1, 6)
-      .setFillStyle(ff > 0.3 ? 0x3a7a88 : 0x886633)
+      .setFillStyle(focusBarColor(this._focus))
   }
 
   _checkDeath(scene) {
