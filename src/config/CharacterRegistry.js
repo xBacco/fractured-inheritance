@@ -4,7 +4,7 @@ import { Mira }      from '../characters/Mira.js'
 import { Damian }    from '../characters/Damian.js'
 import { Silas }     from '../characters/Silas.js'
 import { Zeryth }    from '../characters/Zeryth.js'
-import { Veyra }     from '../characters/Veyra.js'
+import { Veyra, VEYRA_ASSETS } from '../characters/Veyra.js'
 
 export const CHARACTER_REGISTRY = [
   {
@@ -125,6 +125,7 @@ export const CHARACTER_REGISTRY = [
     unlockHint: 'Criterio di sblocco da definire',
     accentColor: '#556677',
     cardImage: 'personaggi/giocabili/veyra/card.jpg',
+    assets: VEYRA_ASSETS,
   },
 ]
 

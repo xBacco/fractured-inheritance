@@ -43,3 +43,17 @@ describe('CharacterRegistry — struttura', () => {
     expect(getCharacter('nonesiste')).toBeUndefined()
   })
 })
+
+describe('CharacterRegistry — manifest assets (pilota Veyra)', () => {
+  it('veyra ha un manifest assets ben formato', () => {
+    const a = getCharacter('veyra').assets
+    expect(a).toBeDefined()
+    expect(typeof a.atlas).toBe('string')
+    expect(a.displaySize).toEqual({ w: expect.any(Number), h: expect.any(Number) })
+    expect(a.hitbox).toEqual({ w: 14, h: 26 })   // resta la collisione attuale
+    expect(a.shadow).toEqual({ w: expect.any(Number), h: expect.any(Number) })
+    for (const state of ['idle', 'run', 'attack', 'hurt', 'death']) {
+      expect(a.anims[state]).toEqual({ frames: expect.any(Number), rate: expect.any(Number) })
+    }
+  })
+})

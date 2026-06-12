@@ -22,6 +22,23 @@ const SCOUT_FOCUS     = 25
 const DASH_CD         = 2500
 const VISION_DUR      = 1500
 
+// Manifest dichiarativo degli asset. `displaySize` è placeholder (spec aperta):
+// con l'arte 3D→sprite reale verrà ritarata. `atlasFiles` assente finché non c'è arte
+// → BootScene non carica nulla e si usa il placeholder generato.
+export const VEYRA_ASSETS = Object.freeze({
+  atlas: 'veyra',
+  displaySize: { w: 64, h: 96 },
+  hitbox: { w: 14, h: 26 },
+  shadow: { w: 30, h: 11 },
+  anims: {
+    idle:   { frames: 4, rate: 6 },
+    run:    { frames: 6, rate: 12 },
+    attack: { frames: 5, rate: 18 },
+    hurt:   { frames: 2, rate: 12 },
+    death:  { frames: 6, rate: 12 },
+  },
+})
+
 export class Veyra extends BaseCharacter {
   constructor(scene, x, y) {
     super(scene, x, y, 14, 26, BASE_COLOR)
