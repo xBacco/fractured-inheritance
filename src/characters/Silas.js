@@ -13,9 +13,31 @@ const FUSION_ALPHA_LOW  = 0.1
 const FUSION_ALPHA_HIGH = 0.8
 const BACKSTAB_MULT = 3
 
+// Manifest dichiarativo degli asset. `displaySize` è placeholder (spec aperta):
+// con l'arte 3D→sprite reale verrà ritarata. `atlasFiles` assente finché non c'è arte
+// → BootScene non carica nulla e si usa il placeholder generato.
+export const SILAS_ASSETS = Object.freeze({
+  atlas: 'silas',
+  displaySize: { w: 64, h: 96 },
+  hitbox: { w: 16, h: 24 },
+  shadow: { w: 34, h: 10 },
+  anims: {
+    idle:   { frames: 4, rate: 6 },
+    run:    { frames: 6, rate: 12 },
+    attack: { frames: 5, rate: 18 },
+    hurt:   { frames: 2, rate: 12 },
+    death:  { frames: 6, rate: 12 },
+  },
+})
+
 export class Silas extends BaseCharacter {
   constructor(scene, x, y) {
     super(scene, x, y, 16, 24, 0x0a0a1a)
+
+    // Sprite visivo dal manifest (più grande della hitbox: voluto, si ritara con l'arte).
+    this.sprite.setDisplaySize(SILAS_ASSETS.displaySize.w, SILAS_ASSETS.displaySize.h)
+    this._groundShadow.setSize(SILAS_ASSETS.shadow.w, SILAS_ASSETS.shadow.h)
+    this.animator.manifest = SILAS_ASSETS
 
     this.temperature = TEMP_MAX
     this.alive = true
@@ -60,9 +82,21 @@ export class Silas extends BaseCharacter {
       return
     }
     this.temperature = Math.max(TEMP_MIN, this.temperature - TEMP_DRAIN_HIT)
-    const prev = this.fillColor
-    this.fillColor = 0x4488ff
-    this.scene.time.delayedCall(80, () => { if (this.alive) this.fillColor = prev })
+    this.setStateTint(0x4488ff)
+    this.scene.time.delayedCall(80, () => {
+      // Ripristina il colore-temperatura corrente (ricomputato: la temperatura può
+      // essere cambiata nel frattempo). Stessa formula di _updateVisual.
+      if (this.alive) this.setStateTint(this._temperatureColor())
+    })
+  }
+
+  // Colore del corpo da temperatura: caldo #0a0a1a → ghiacciato #4488ff.
+  _temperatureColor() {
+    const t = 1 - (this.temperature / TEMP_MAX)
+    const r = Math.round(0x0a + t * (0x44 - 0x0a))
+    const g = Math.round(0x0a + t * (0x88 - 0x0a))
+    const b = Math.round(0x1a + t * (0xff - 0x1a))
+    return (r << 16) | (g << 8) | b
   }
 
   rebindActions(scene) {
@@ -198,7 +232,7 @@ export class Silas extends BaseCharacter {
     const r = Math.round(0x0a + t * (0x44 - 0x0a))
     const g = Math.round(0x0a + t * (0x88 - 0x0a))
     const b = Math.round(0x1a + t * (0xff - 0x1a))
-    this.fillColor = (r << 16) | (g << 8) | b
+    this.setStateTint((r << 16) | (g << 8) | b)
 
     // Fusion pulse: alpha oscillates 0.1↔0.8 every 400ms
     const fusionEffective = this._fusionActive && this._inShadow
