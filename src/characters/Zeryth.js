@@ -7,9 +7,32 @@ const REGEN_RATE = 4
 const REGEN_FAST = 12
 const INTEGRITY_COLORS = [0x8888aa, 0x6666aa, 0xff4444, 0xff0000]
 
+// Manifest dichiarativo degli asset. `displaySize` è placeholder (spec aperta):
+// con l'arte 3D→sprite reale verrà ritarata. `atlasFiles` assente finché non c'è arte
+// → BootScene non carica nulla e si usa il placeholder generato.
+export const ZERYTH_ASSETS = Object.freeze({
+  atlas: 'zeryth',
+  displaySize: { w: 69, h: 96 },
+  hitbox: { w: 20, h: 28 },
+  shadow: { w: 42, h: 12 },
+  anims: {
+    idle:   { frames: 4, rate: 6 },
+    run:    { frames: 6, rate: 12 },
+    attack: { frames: 5, rate: 18 },
+    hurt:   { frames: 2, rate: 12 },
+    death:  { frames: 6, rate: 12 },
+  },
+})
+
 export class Zeryth extends BaseCharacter {
   constructor(scene, x, y) {
     super(scene, x, y, 20, 28, 0x8888aa)
+
+    // Sprite visivo dal manifest (più grande della hitbox: voluto, si ritara con l'arte).
+    this.sprite.setDisplaySize(ZERYTH_ASSETS.displaySize.w, ZERYTH_ASSETS.displaySize.h)
+    this._groundShadow.setSize(ZERYTH_ASSETS.shadow.w, ZERYTH_ASSETS.shadow.h)
+    this.animator.manifest = ZERYTH_ASSETS
+
     this.integrity = MAX_INTEGRITY
     this.maxIntegrity = MAX_INTEGRITY
     this.regenRate = REGEN_RATE
@@ -144,10 +167,10 @@ export class Zeryth extends BaseCharacter {
 
   _updateVisual() {
     const pct = this.integrity / this.maxIntegrity
-    if (pct > 0.6)       this.fillColor = INTEGRITY_COLORS[0]
-    else if (pct > 0.35) this.fillColor = INTEGRITY_COLORS[1]
-    else if (pct > 0.15) this.fillColor = INTEGRITY_COLORS[2]
-    else                 this.fillColor = INTEGRITY_COLORS[3]
+    if (pct > 0.6)       this.setStateTint(INTEGRITY_COLORS[0])
+    else if (pct > 0.35) this.setStateTint(INTEGRITY_COLORS[1])
+    else if (pct > 0.15) this.setStateTint(INTEGRITY_COLORS[2])
+    else                 this.setStateTint(INTEGRITY_COLORS[3])
 
     this.speed = pct < 0.2 ? PLAYER_SPEED * 0.5 : PLAYER_SPEED
   }
