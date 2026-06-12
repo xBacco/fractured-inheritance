@@ -1,5 +1,6 @@
 import { TILE_SIZE, PLAYER_SPEED, MIN_ZOOM, MAX_ZOOM } from '../config/GameConfig.js'
 import { KeyBindings } from '../config/KeyBindings.js'
+import { CharacterAnimator } from './CharacterAnimator.js'
 
 const PLACEHOLDER_KEY = '__char_placeholder'
 const PLACEHOLDER_W = 64
@@ -34,6 +35,7 @@ export class BaseCharacter extends Phaser.GameObjects.Container {
       .setTint(color)
 
     this.add([this.shadow, this.sprite])
+    this.animator = new CharacterAnimator(scene, this.sprite, null)
 
     // Corpo fisico arcade SUL Container. Centrato sull'origine del container.
     scene.physics.add.existing(this)
@@ -169,5 +171,8 @@ export class BaseCharacter extends Phaser.GameObjects.Container {
   update(scene) {
     this.handleMovement(scene)
     this._updateAim(scene)
+    const moving = this.body && (this.body.velocity.x !== 0 || this.body.velocity.y !== 0)
+    this.animator.setState(moving ? 'run' : 'idle')
+    this.animator.update(this.aimX, this.aimY)
   }
 }
