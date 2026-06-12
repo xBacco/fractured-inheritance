@@ -21,6 +21,7 @@ export class BaseCharacter extends Phaser.GameObjects.Container {
     scene.add.existing(this)
 
     this._origColor = color
+    this._fillColor = color
 
     // Ombra a terra (ellisse appiattita), figlio sotto il corpo.
     this.shadow = scene.add.ellipse(0, height / 2 - 2, width * 1.6, height * 0.4, 0x000000, 0.35)
@@ -75,8 +76,9 @@ export class BaseCharacter extends Phaser.GameObjects.Container {
 
   // Shim transitorio: i PG non ancora migrati usano `this.fillColor = …`.
   // Rimuovere a roll-out completato (tutti i PG passati a flash/setStateTint).
-  get fillColor() { return this._origColor }
+  get fillColor() { return this._fillColor }
   set fillColor(c) {
+    this._fillColor = c
     if (!this.sprite) return
     if (c === 0xffffff) this.sprite.setTintFill(0xffffff)
     else this.sprite.setTint(c)
