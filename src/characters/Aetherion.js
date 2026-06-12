@@ -15,9 +15,31 @@ const BASE_COLOR  = 0xE07828
 const BURST_COLOR = 0xFFB040
 const HP_MAX      = 100
 
+// Manifest dichiarativo degli asset. `displaySize` è placeholder (spec aperta):
+// con l'arte 3D→sprite reale verrà ritarata. `atlasFiles` assente finché non c'è arte
+// → BootScene non carica nulla e si usa il placeholder generato.
+export const AETHERION_ASSETS = Object.freeze({
+  atlas: 'aetherion',
+  displaySize: { w: 52, h: 96 },
+  hitbox: { w: 14, h: 26 },
+  shadow: { w: 29, h: 11 },
+  anims: {
+    idle:   { frames: 4, rate: 6 },
+    run:    { frames: 6, rate: 12 },
+    attack: { frames: 5, rate: 18 },
+    hurt:   { frames: 2, rate: 12 },
+    death:  { frames: 6, rate: 12 },
+  },
+})
+
 export class Aetherion extends BaseCharacter {
   constructor(scene, x, y) {
     super(scene, x, y, 14, 26, BASE_COLOR)
+
+    // Sprite visivo dal manifest (più grande della hitbox: voluto, si ritara con l'arte).
+    this.sprite.setDisplaySize(AETHERION_ASSETS.displaySize.w, AETHERION_ASSETS.displaySize.h)
+    this._groundShadow.setSize(AETHERION_ASSETS.shadow.w, AETHERION_ASSETS.shadow.h)
+    this.animator.manifest = AETHERION_ASSETS
 
     this.hp    = HP_MAX
     this.maxHp = HP_MAX
@@ -79,10 +101,9 @@ export class Aetherion extends BaseCharacter {
     if (!this.alive) return
     this.hp = Math.max(0, this.hp - amount)
     if (this.hp <= 0) this.alive = false
-    const prev = this.fillColor
-    this.fillColor = 0xffffff
+    this.sprite.setTintFill(0xffffff)
     this.scene.time.delayedCall(80, () => {
-      if (this.alive) this.fillColor = this._burstActive ? BURST_COLOR : BASE_COLOR
+      if (this.alive) this.setStateTint(this._burstActive ? BURST_COLOR : BASE_COLOR)
     })
   }
 
@@ -390,7 +411,7 @@ export class Aetherion extends BaseCharacter {
     this._burstMs              = BURST_DURATION_MS
     this._selfDamageOffsetMs   = 0
     this._burstKillsThisBurst  = 0
-    this.fillColor             = BURST_COLOR
+    this.setStateTint(BURST_COLOR)
     this._scar?.setSize(4, 4)
     scene.cameras.main.flash(150, 224, 120, 40)
   }
@@ -399,7 +420,7 @@ export class Aetherion extends BaseCharacter {
     this._burstActive        = false
     this._burstMs            = 0
     this._burstCd            = BURST_COOLDOWN_MS
-    this.fillColor           = BASE_COLOR
+    this.clearStateTint()
     this._scar?.setSize(2, 2)
     this._burstAura?.clear()
   }
