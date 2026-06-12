@@ -45,7 +45,7 @@ export class Veyra extends BaseCharacter {
 
     // Sprite visivo dal manifest (più grande della hitbox: voluto, si ritara con l'arte).
     this.sprite.setDisplaySize(VEYRA_ASSETS.displaySize.w, VEYRA_ASSETS.displaySize.h)
-    this.shadow.setSize(VEYRA_ASSETS.shadow.w, VEYRA_ASSETS.shadow.h)
+    this._groundShadow.setSize(VEYRA_ASSETS.shadow.w, VEYRA_ASSETS.shadow.h)
     this.animator.manifest = VEYRA_ASSETS
 
     this.hp       = HP_MAX

@@ -25,7 +25,7 @@ export class BaseCharacter extends Phaser.GameObjects.Container {
     this._fillColor = color
 
     // Ombra a terra (ellisse appiattita), figlio sotto il corpo.
-    this.shadow = scene.add.ellipse(0, height / 2 - 2, width * 1.6, height * 0.4, 0x000000, 0.35)
+    this._groundShadow = scene.add.ellipse(0, height / 2 - 2, width * 1.6, height * 0.4, 0x000000, 0.35)
 
     // Corpo visivo: sprite su texture placeholder, tintato col colore del PG.
     // Dimensione visiva = hitbox di default; i PG migrati la sovrascrivono dal manifest.
@@ -34,7 +34,7 @@ export class BaseCharacter extends Phaser.GameObjects.Container {
       .setDisplaySize(width, height)
       .setTint(color)
 
-    this.add([this.shadow, this.sprite])
+    this.add([this._groundShadow, this.sprite])
     this.animator = new CharacterAnimator(scene, this.sprite, null)
 
     // Corpo fisico arcade SUL Container. Centrato sull'origine del container.
