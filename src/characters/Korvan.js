@@ -27,9 +27,31 @@ const TAUNT_RANGE   = 180
 const TAUNT_DEF_MS  = 2500
 const TAUNT_CD      = 5000
 
+// Manifest dichiarativo degli asset. `displaySize` è placeholder (spec aperta):
+// con l'arte 3D→sprite reale verrà ritarata. `atlasFiles` assente finché non c'è arte
+// → BootScene non carica nulla e si usa il placeholder generato.
+export const KORVAN_ASSETS = Object.freeze({
+  atlas: 'korvan',
+  displaySize: { w: 59, h: 96 },
+  hitbox: { w: 22, h: 36 },
+  shadow: { w: 46, h: 15 },
+  anims: {
+    idle:   { frames: 4, rate: 6 },
+    run:    { frames: 6, rate: 12 },
+    attack: { frames: 5, rate: 18 },
+    hurt:   { frames: 2, rate: 12 },
+    death:  { frames: 6, rate: 12 },
+  },
+})
+
 export class Korvan extends BaseCharacter {
   constructor(scene, x, y) {
     super(scene, x, y, 22, 36, BASE_COLOR)
+
+    // Sprite visivo dal manifest (più grande della hitbox: voluto, si ritara con l'arte).
+    this.sprite.setDisplaySize(KORVAN_ASSETS.displaySize.w, KORVAN_ASSETS.displaySize.h)
+    this._groundShadow.setSize(KORVAN_ASSETS.shadow.w, KORVAN_ASSETS.shadow.h)
+    this.animator.manifest = KORVAN_ASSETS
 
     this.hp       = HP_MAX
     this.maxHp    = HP_MAX
@@ -44,6 +66,7 @@ export class Korvan extends BaseCharacter {
     this._tauntDefMs  = 0
     this._aloneMs     = 0
     this._aloneHeld   = false
+    this._parryTinted = false
     this._rootedMs    = 0
     this._disorientMs = 0
 
@@ -88,10 +111,7 @@ export class Korvan extends BaseCharacter {
     if (this._tauntDefMs > 0) dmg *= 0.70
     this.hp = Math.max(0, this.hp - dmg)
     if (this.hp <= 0) this.alive = false
-    this.fillColor = 0xffffff
-    this.scene.time.delayedCall(80, () => {
-      if (this.alive) this.fillColor = BASE_COLOR
-    })
+    this.flash(0xffffff, 80)
   }
 
   applyRoot(duration) {
@@ -155,12 +175,13 @@ export class Korvan extends BaseCharacter {
 
     this._parryMs = PARRY_MS
     this._parryCd = PARRY_CD
-    this.fillColor = 0x9A9A9A
+    this.setStateTint(0x9A9A9A)
+    this._parryTinted = true
   }
 
   _doParryCounter() {
-    this.fillColor = 0xffffff
-    this.scene.time.delayedCall(100, () => { if (this.alive) this.fillColor = BASE_COLOR })
+    this._parryTinted = false
+    this.flash(0xffffff, 100)
     if (!this.scene.enemies) return
     this.scene.enemies.getChildren().forEach(enemy => {
       if (!enemy.alive) return
@@ -271,7 +292,7 @@ export class Korvan extends BaseCharacter {
       this._parryMs -= delta
       if (this._parryMs <= 0) {
         this._parryMs = 0
-        if (this.fillColor === 0x9A9A9A) this.fillColor = BASE_COLOR
+        if (this._parryTinted) { this.clearStateTint(); this._parryTinted = false }
       }
     }
   }

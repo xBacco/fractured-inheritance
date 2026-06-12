@@ -1,10 +1,10 @@
-import { Aetherion } from '../characters/Aetherion.js'
-import { Korvan }    from '../characters/Korvan.js'
+import { Aetherion, AETHERION_ASSETS } from '../characters/Aetherion.js'
+import { Korvan, KORVAN_ASSETS }    from '../characters/Korvan.js'
 import { Mira }      from '../characters/Mira.js'
-import { Damian }    from '../characters/Damian.js'
-import { Silas }     from '../characters/Silas.js'
-import { Zeryth }    from '../characters/Zeryth.js'
-import { Veyra }     from '../characters/Veyra.js'
+import { Damian, DAMIAN_ASSETS }    from '../characters/Damian.js'
+import { Silas, SILAS_ASSETS }     from '../characters/Silas.js'
+import { Zeryth, ZERYTH_ASSETS }    from '../characters/Zeryth.js'
+import { Veyra, VEYRA_ASSETS } from '../characters/Veyra.js'
 
 export const CHARACTER_REGISTRY = [
   {
@@ -23,6 +23,7 @@ export const CHARACTER_REGISTRY = [
     unlockHint: null,
     accentColor: '#E07828',
     cardImage: 'personaggi/giocabili/aetherion/card.jpg',
+    assets: AETHERION_ASSETS,
   },
   {
     id: 'korvan',
@@ -40,6 +41,7 @@ export const CHARACTER_REGISTRY = [
     unlockHint: null,
     accentColor: '#8a7a6a',
     cardImage: 'personaggi/giocabili/korvan/card.jpg',
+    assets: KORVAN_ASSETS,
   },
   {
     id: 'mira',
@@ -74,6 +76,7 @@ export const CHARACTER_REGISTRY = [
     unlockHint: 'Criterio di sblocco da definire',
     accentColor: '#cc5577',
     cardImage: 'personaggi/giocabili/damian/card.jpg',
+    assets: DAMIAN_ASSETS,
   },
   {
     id: 'silas',
@@ -91,6 +94,7 @@ export const CHARACTER_REGISTRY = [
     unlockHint: 'Criterio di sblocco da definire',
     accentColor: '#4499ee',
     cardImage: 'personaggi/giocabili/silas/card.jpg',
+    assets: SILAS_ASSETS,
   },
   {
     id: 'zeryth',
@@ -108,6 +112,7 @@ export const CHARACTER_REGISTRY = [
     unlockHint: 'Criterio di sblocco da definire',
     accentColor: '#7799cc',
     cardImage: 'personaggi/giocabili/zeryth/card.jpg',
+    assets: ZERYTH_ASSETS,
   },
   {
     id: 'veyra',
@@ -125,6 +130,7 @@ export const CHARACTER_REGISTRY = [
     unlockHint: 'Criterio di sblocco da definire',
     accentColor: '#556677',
     cardImage: 'personaggi/giocabili/veyra/card.jpg',
+    assets: VEYRA_ASSETS,
   },
 ]
 

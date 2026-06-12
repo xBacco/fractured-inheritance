@@ -6,9 +6,31 @@ import {
   phaseFromCorruption, reserveDrain, canEscalate, speedMultiplier, punchDamage
 } from './DamianPhase.js'
 
+// Manifest dichiarativo degli asset. `displaySize` è placeholder (spec aperta):
+// con l'arte 3D→sprite reale verrà ritarata. `atlasFiles` assente finché non c'è arte
+// → BootScene non carica nulla e si usa il placeholder generato.
+export const DAMIAN_ASSETS = Object.freeze({
+  atlas: 'damian',
+  displaySize: { w: 69, h: 96 },
+  hitbox: { w: 20, h: 28 },
+  shadow: { w: 42, h: 12 },
+  anims: {
+    idle:   { frames: 4, rate: 6 },
+    run:    { frames: 6, rate: 12 },
+    attack: { frames: 5, rate: 18 },
+    hurt:   { frames: 2, rate: 12 },
+    death:  { frames: 6, rate: 12 },
+  },
+})
+
 export class Damian extends BaseCharacter {
   constructor(scene, x, y) {
     super(scene, x, y, 20, 28, PHASE_COLOR[PHASE.BASE])
+
+    // Sprite visivo dal manifest (più grande della hitbox: voluto, si ritara con l'arte).
+    this.sprite.setDisplaySize(DAMIAN_ASSETS.displaySize.w, DAMIAN_ASSETS.displaySize.h)
+    this._groundShadow.setSize(DAMIAN_ASSETS.shadow.w, DAMIAN_ASSETS.shadow.h)
+    this.animator.manifest = DAMIAN_ASSETS
 
     this.phase      = PHASE.BASE
     this.corruption = 0
@@ -237,7 +259,7 @@ export class Damian extends BaseCharacter {
   }
 
   _updateVisual(scene) {
-    this.fillColor = PHASE_COLOR[this.phase]
+    this.setStateTint(PHASE_COLOR[this.phase])
     const showFlicker = this.phase === PHASE.TRAUMATIC && Math.sin(scene.time.now * 0.005) > 0
     this._traumaOverlay.setVisible(showFlicker)
     this._traumaOverlay.setPosition(this.x, this.y)
