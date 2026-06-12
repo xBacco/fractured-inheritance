@@ -3,6 +3,7 @@ node_modules/
 dist/
 .claude/
 .playwright-mcp/
+.superpowers/
 
 # screenshot di debug nella root (playwright, snapshot vari) — restano fuori dal repo
 /*.png
