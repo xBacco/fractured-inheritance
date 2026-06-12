@@ -6,6 +6,7 @@ export const GAME_HEIGHT = 720
 export const PLAYER_SPEED = 200
 export const MIN_ZOOM = 0.4
 export const MAX_ZOOM = 2.0
+export const DEPTH_HUD = 1000
 export const TACTICAL_TIME_SCALE = 0.08
 
 export const TILE_COLORS = {

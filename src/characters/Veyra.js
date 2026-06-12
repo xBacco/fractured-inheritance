@@ -72,7 +72,6 @@ export class Veyra extends BaseCharacter {
 
     this._bowGfx          = scene.add.rectangle(x + 10, y, 3, 16, 0x5A3A18).setDepth(3)
     this._chargeBar       = scene.add.rectangle(x, y - 18, 0, 3, 0x88bbcc).setDepth(4)
-    this._focusBar        = scene.add.rectangle(0, 0, 80, 6, 0x3a7a88).setScrollFactor(0).setDepth(20)
   }
 
   update(scene, delta) {
@@ -130,6 +129,12 @@ export class Veyra extends BaseCharacter {
     this._disorientMs = Math.max(this._disorientMs, duration)
   }
 
+  getHudBars() {
+    return [
+      { label: 'focus', value: this._focus, max: FOCUS_DEF.max, color: focusBarColor(this._focus) },
+    ]
+  }
+
   rebindActions(scene) {
     scene.input.keyboard.removeKey(this.qKey)
     scene.input.keyboard.removeKey(this.fKey)
@@ -140,7 +145,6 @@ export class Veyra extends BaseCharacter {
   destroy() {
     this._bowGfx?.destroy();    this._bowGfx    = null
     this._chargeBar?.destroy(); this._chargeBar = null
-    this._focusBar?.destroy();  this._focusBar  = null
     this._scoutCrows.forEach(c => c.gfx?.destroy())
     this._scoutCrows = []
     super.destroy()
@@ -353,14 +357,6 @@ export class Veyra extends BaseCharacter {
     const chargeW = chargeRatio(this._bowCharge) * 20
     this._chargeBar?.setPosition(this.x, this.y - 18).setSize(Math.max(0, chargeW), 3)
 
-    const hx  = 20
-    const hy  = scene.game.config.height - 40
-    const barW = 80
-    const ff  = this._focus / FOCUS_DEF.max
-    this._focusBar
-      .setPosition(hx + (barW * ff) / 2, hy)
-      .setSize(barW * ff + 1, 6)
-      .setFillStyle(focusBarColor(this._focus))
   }
 
   _checkDeath(scene) {
@@ -368,7 +364,6 @@ export class Veyra extends BaseCharacter {
       this._dead = true
       this._bowGfx?.destroy();    this._bowGfx    = null
       this._chargeBar?.destroy(); this._chargeBar = null
-      this._focusBar?.destroy();  this._focusBar  = null
       this._scoutCrows.forEach(c => c.gfx?.destroy())
       this._scoutCrows = []
       if (this._visionActive) {

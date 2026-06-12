@@ -7,6 +7,7 @@ import { TacticalPause } from '../systems/TacticalPause.js'
 import { EsecutoreComune } from '../enemies/EsecutoreComune.js'
 import { EsecutoreLeader } from '../enemies/EsecutoreLeader.js'
 import { FormationSystem } from '../systems/FormationSystem.js'
+import { Hud } from '../systems/Hud.js'
 import { LeSignore } from '../enemies/LeSignore.js'
 import { SkravAlpha } from '../enemies/SkravAlpha.js'
 import { SkravMembro } from '../enemies/SkravMembro.js'
@@ -37,6 +38,7 @@ export class GameScene extends Phaser.Scene {
     const entry = getCharacter(this.characterId)
     const PGClass = entry.classRef
     this.player = new PGClass(this, spawnX, spawnY)
+    this.hud = new Hud(this, this.player)
     this.floor = 1
     this._formations = []
 
@@ -83,6 +85,7 @@ export class GameScene extends Phaser.Scene {
 
   update(time, delta) {
     if (this.player) this.player.update(this, delta)
+    if (this.hud) this.hud.update()
     if (this.enemies) {
       this.enemies.getChildren().forEach(e => e.update(this.player, delta))
     }
