@@ -3,3 +3,7 @@ node_modules/
 dist/
 .claude/
 .playwright-mcp/
+
+# screenshot di debug nella root (playwright, snapshot vari) — restano fuori dal repo
+/*.png
+/*.jpg

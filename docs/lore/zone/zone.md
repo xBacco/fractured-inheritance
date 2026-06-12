@@ -1,4 +1,4 @@
-# Zone di Gioco — Fractured Inheritance
+# Zone di Gioco — HEREDIUM
 
 ## Illyrium — La Culla del Cielo
 Città-fortezza elevata, circondata da canali d'acqua. Architettura gotica monumentale: cattedrale centrale, torri, mercati illuminati. È la capitale del mondo di gioco — il centro del potere che i personaggi cercano di raggiungere, infiltrare o distruggere. Di notte è splendente, quasi sacra. Da vicino è marcita.

@@ -13,7 +13,7 @@
   .header-text h1 { font-size: 2.4rem; color: var(--accent); letter-spacing: 0.02em; }
   .header-text .subtitle { color: var(--muted); font-size: 1rem; margin-top: 0.3rem; margin-bottom: 1rem; }
   .header-text .tagline { font-style: italic; color: #445566; font-size: 0.9rem; border-left: 2px solid var(--accent); padding-left: 0.8rem; }
-  .status-todo { display: inline-block; margin-top: 1rem; padding: 0.2rem 0.7rem; border-radius: 3px; font-size: 0.75rem; font-family: monospace; background: #221100; color: #ff9944; }
+  .status-impl { display: inline-block; margin-top: 1rem; padding: 0.2rem 0.7rem; border-radius: 3px; font-size: 0.75rem; font-family: monospace; background: #0d1f1a; color: #66aa88; }
 
   section { margin-bottom: 2.5rem; }
   h2 { color: var(--accent); font-size: 1.15rem; margin-bottom: 0.9rem; border-left: 3px solid var(--accent); padding-left: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -29,10 +29,11 @@
   .val { font-family: monospace; color: var(--val); font-weight: 600; }
   .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: middle; margin-right: 6px; border: 1px solid #333; }
   .note { background: var(--bg2); border-left: 2px solid #1a2030; padding: 0.6rem 1rem; margin: 0.6rem 0; font-size: 0.84rem; color: #556677; }
+  .warn { background: #0d1015; border-left: 2px solid var(--accent); padding: 0.6rem 1rem; margin: 0.6rem 0; font-size: 0.84rem; color: #889099; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1rem; }
   .box { background: var(--bg2); border: 1px solid #111520; border-radius: 4px; padding: 1rem 1.2rem; }
   .box-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.3rem; }
-  .box-val { font-size: 1.1rem; font-family: monospace; color: var(--val); }
+  .box-val { font-size: 1.3rem; font-family: monospace; color: var(--val); }
   .box-desc { font-size: 0.8rem; color: #334455; margin-top: 0.2rem; }
   .identity { background: var(--bg3); border: 1px solid var(--accent); border-radius: 4px; padding: 1rem 1.2rem; margin: 0.8rem 0; display: flex; gap: 1rem; align-items: center; }
   .identity-swatch { width: 36px; height: 36px; border-radius: 4px; border: 1px solid #333; flex-shrink: 0; }
@@ -45,11 +46,13 @@
   <img src="card.jpg" alt="Veyra">
   <div class="header-text">
     <h1>Veyra</h1>
-    <p class="subtitle">Voce tra i Corvi — HERO</p>
+    <p class="subtitle">Voce tra i Corvi — Ranged + scouting</p>
     <p class="tagline">Giocare con Veyra attiva è sapere quello che gli altri non sanno ancora di non sapere.</p>
-    <span class="status-todo">⬡ DA IMPLEMENTARE</span>
+    <span class="status-impl">◈ IMPLEMENTATO — <code>src/characters/Veyra.js</code></span>
   </div>
 </header>
+
+<div class="warn">Scheda allineata all'implementazione corrente. I valori numerici riflettono le costanti in <code>Veyra.js</code> e possono essere bilanciati senza modificare la struttura.</div>
 
 <section>
   <h2>Identità Visiva</h2>
@@ -65,6 +68,98 @@
     <div class="identity-swatch" style="background:#5A3A18"></div>
     <div><div class="box-label">Legno dell'arco</div><code>#5A3A18</code></div>
   </div>
+</section>
+
+<section>
+  <h2>Sistema Vitale</h2>
+  <div class="grid2">
+    <div class="box">
+      <div class="box-label">HP</div>
+      <div class="box-val">70</div>
+      <div class="box-desc">Bassa resistenza fisica — costretta a tenere distanza e quota. Speed mult ×1.10 rispetto al base.</div>
+    </div>
+    <div class="box">
+      <div class="box-label">Focus</div>
+      <div class="box-val">0 – 100</div>
+      <div class="box-desc">Risorsa per arco e corvi. Rigenera +8/s costanti. Tutte le abilità tranne il Dash costano focus.</div>
+    </div>
+  </div>
+  <div class="note">A focus &lt; 30%: la barra vira sull'arancio (<code>#886633</code>) come avviso visivo. Sotto soglia di costo l'abilità non parte.</div>
+</section>
+
+<section>
+  <h2>Principio Fondante — Vedere prima del contatto</h2>
+  <p>Veyra non vince mischie: vince informazione. I corvi esploratori sono occhi aggiuntivi che rallentano i nemici nell'area e sbloccano la visione remota. La distanza è la sua arma primaria, non un ripiego.</p>
+  <div class="note">In stanze chiuse o piccole Veyra perde valore: niente angoli da coprire, niente quote da sfruttare. Pianificare il percorso scegliendo stanze con linee di tiro è parte dello stile.</div>
+</section>
+
+<section>
+  <h2>Abilità</h2>
+  <table>
+    <tr><th>Tasto</th><th>Nome</th><th>Effetto</th><th>Costo / CD</th></tr>
+    <tr>
+      <td>LMB <span class="val">(hold)</span></td>
+      <td>Arco Caricabile</td>
+      <td>Hold 0–1500ms. Danno scala <span class="val">15 → 45</span>, velocità freccia <span class="val">300 → 580</span>. Vola 1.2s.</td>
+      <td>Focus <span class="val">0 – 25</span> proporzionale al charge</td>
+    </tr>
+    <tr>
+      <td>RMB</td>
+      <td>Corvo Attaccante</td>
+      <td>Lancia un corvo verso il puntatore. Impatto <span class="val">22 dmg</span> diretto + AOE 35px (<span class="val">13 dmg</span>) sul punto di arrivo dopo 700ms.</td>
+      <td>Focus <span class="val">30</span> · CD <span class="val">1800ms</span></td>
+    </tr>
+    <tr>
+      <td>Q</td>
+      <td>Corvo Esploratore</td>
+      <td>Spawn scout a 40px davanti. Raggio <span class="val">100px</span>: rallenta i nemici dentro (mult <span class="val">×0.55</span>, refresh ogni tick). Durata <span class="val">8s</span>, max <span class="val">2</span> attivi.</td>
+      <td>Focus <span class="val">25</span> · CD <span class="val">3000ms</span></td>
+    </tr>
+    <tr>
+      <td>F</td>
+      <td>Dash + Visione del Corvo</td>
+      <td>Dash istantaneo <span class="val">72px</span> in direzione facing (9 step, si ferma sui muri). Se almeno uno scout è attivo: camera shift al corvo per <span class="val">1500ms</span>.</td>
+      <td>CD <span class="val">2500ms</span> · nessun focus</td>
+    </tr>
+  </table>
+  <div class="note">Il Dash è l'unica abilità senza costo di focus: è disponibile anche a riserva vuota come strumento di sopravvivenza. La Visione del Corvo richiede uno scout già piazzato — F senza scout è "solo" dash.</div>
+</section>
+
+<section>
+  <h2>Limiti strutturali</h2>
+  <table>
+    <tr><th>Stato</th><th>Effetto</th></tr>
+    <tr><td>Root (immobilizzazione)</td><td>Movimento azzerato per la durata del root. Tutte le abilità restano disponibili (arco, corvi, dash).</td></tr>
+    <tr><td>Disorient</td><td>Inversione assi WASD per la durata. L'arco continua a mirare con il puntatore, ma la posizione di Veyra è difficile da controllare.</td></tr>
+    <tr><td>Focus &lt; costo abilità</td><td>L'abilità non parte. LMB scarica freccia ridotta solo se il focus copre il costo proporzionale.</td></tr>
+    <tr><td>Stanza chiusa / corridoio stretto</td><td>L'arco perde lifetime utile, gli scout coprono meno terreno utile — Veyra è penalizzata strutturalmente.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Tile speciali</h2>
+  <table>
+    <tr><th>Tile</th><th>Effetto su Veyra</th></tr>
+    <tr><td>FLOOR / CORRIDOR</td><td>Movimento normale, arco e corvi pienamente operativi.</td></tr>
+    <tr><td>SHADOW</td><td>Nessun bonus dedicato — Veyra non è un personaggio stealth.</td></tr>
+    <tr><td>LIGHT</td><td>Nessuna penalità dedicata (≠ Zeryth).</td></tr>
+    <tr><td>WALL</td><td>Blocca il Dash a metà percorso — la traiettoria si interrompe sul primo tile non walkable.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Ruolo in Story Mode</h2>
+  <p><strong>Support attivabile — intelligence e scouting</strong></p>
+  <table>
+    <tr><th>Funzione</th><th>Dettaglio</th></tr>
+    <tr><td>Attivazione</td><td>Chiamata da Aetherion — entra, agisce, esce</td></tr>
+    <tr><td>Azione principale</td><td>I corvi rivelano posizioni e informazioni prima del contatto diretto</td></tr>
+    <tr><td>Effetto su nemici</td><td>Rallentamento area + danno mirato a distanza, niente mischia</td></tr>
+    <tr><td>Effetto su campo</td><td>Estensione del campo visivo per il team — vede prima degli altri</td></tr>
+    <tr><td>Posizione</td><td>Perimetro / quota — non prima linea</td></tr>
+    <tr><td>Affiliazione</td><td>Korvo Nero dal giorno zero — con Silas, prima degli altri</td></tr>
+  </table>
+  <div class="note">Funzione narrativa dettagliata da sviluppare — struttura analoga a Korvan, Mira, Silas, Damian.</div>
 </section>
 
 <section>
@@ -108,25 +203,26 @@
 </section>
 
 <section>
-  <h2>Ruolo nel Gioco</h2>
-  <p><strong>Support strategico — controllo del campo a distanza</strong></p>
-  <div class="note">I corvi sono estensione del suo campo visivo: vedono dove lei non arriva, segnalano, distraggono, intervengono.</div>
-  <table>
-    <tr><th>Funzione</th><th>Dettaglio</th></tr>
-    <tr><td>Attacco primario</td><td>Arco — distanza, precisione</td></tr>
-    <tr><td>Corvi attivi</td><td>Usabili come strumenti: ricognizione, distrazione, interruzione</td></tr>
-    <tr><td>Visibilità</td><td>Campo visivo ampliato tramite i corvi — vede prima degli altri</td></tr>
-    <tr><td>Posizione</td><td>Preferisce posizioni elevate e perimetro — non prima linea</td></tr>
-    <tr><td>Affiliazione</td><td>Korvo Nero dal giorno zero — con Silas e Korvan prima degli altri</td></tr>
-  </table>
-</section>
-
-<section>
   <h2>Note di Lore</h2>
   <div class="note">Dal giorno zero — con Silas, prima che il Korvo Nero avesse la forma che ha adesso. Come ci è entrata: non specificato.</div>
   <div class="note">Quando Ethan chiede di essere chiamato per nome: si alza di scatto. "Chi saresti tu. Per chiedere un favore a noi? E perché noi dovremmo fare un favore a te?" Immediata, secca, poi finita.</div>
   <div class="note">Quando non ha missioni, va a caccia.</div>
   <div class="note">⚠️ Aspetto fisico non specificato nel testo — la card è inferenza coerente, non canon confermato.</div>
+</section>
+
+<section>
+  <h2>Note Implementative</h2>
+  <table>
+    <tr><th>Campo</th><th>Valore</th></tr>
+    <tr><td>File</td><td><code>src/characters/Veyra.js</code></td></tr>
+    <tr><td>Estende</td><td><code>BaseCharacter</code></td></tr>
+    <tr><td>Hitbox</td><td><span class="val">14 × 26</span> px (slim, alto)</td></tr>
+    <tr><td>Speed</td><td><code>PLAYER_SPEED × 1.10</code></td></tr>
+    <tr><td>Tasti abilità</td><td>LMB (hold charge), RMB (tap), Q = <code>KeyBindings.ability1</code>, F = <code>KeyBindings.ability3</code></td></tr>
+    <tr><td>Registry</td><td><code>src/config/CharacterRegistry.js</code> — id <code>veyra</code></td></tr>
+    <tr><td>Card preload</td><td><code>BootScene.js</code> — <code>personaggi/giocabili/veyra/card.jpg</code></td></tr>
+    <tr><td>Unlock</td><td>Non default — criterio in <code>UnlockRules.js</code> da definire</td></tr>
+  </table>
 </section>
 
 </body>
