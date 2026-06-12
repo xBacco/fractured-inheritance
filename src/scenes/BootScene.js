@@ -32,6 +32,15 @@ export class BootScene extends Phaser.Scene {
       const url = CARD_URL_BY_ID[entry.id]
       if (url) this.load.image('card-' + entry.id, url)
     }
+
+    // Atlas personaggi dal manifest. Caricati solo se i file sono presenti
+    // (assenti finché l'arte 3D→sprite non viene prodotta): altrimenti placeholder.
+    for (const entry of CHARACTER_REGISTRY) {
+      const a = entry.assets
+      if (a?.atlasFiles?.texture && a?.atlasFiles?.data) {
+        this.load.atlas(a.atlas, a.atlasFiles.texture, a.atlasFiles.data)
+      }
+    }
   }
 
   create() {
