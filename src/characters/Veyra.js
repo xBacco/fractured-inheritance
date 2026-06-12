@@ -43,6 +43,11 @@ export class Veyra extends BaseCharacter {
   constructor(scene, x, y) {
     super(scene, x, y, 14, 26, BASE_COLOR)
 
+    // Sprite visivo dal manifest (più grande della hitbox: voluto, si ritara con l'arte).
+    this.sprite.setDisplaySize(VEYRA_ASSETS.displaySize.w, VEYRA_ASSETS.displaySize.h)
+    this.shadow.setSize(VEYRA_ASSETS.shadow.w, VEYRA_ASSETS.shadow.h)
+    this.animator.manifest = VEYRA_ASSETS
+
     this.hp       = HP_MAX
     this.maxHp    = HP_MAX
     this.alive    = true
@@ -114,9 +119,7 @@ export class Veyra extends BaseCharacter {
     if (!this.alive) return
     this.hp = Math.max(0, this.hp - amount)
     if (this.hp <= 0) this.alive = false
-    const prev = this.fillColor
-    this.fillColor = 0xffffff
-    this.scene.time.delayedCall(80, () => { if (this.alive) this.fillColor = prev })
+    this.flash(0xffffff, 80)
   }
 
   applyRoot(duration) {
